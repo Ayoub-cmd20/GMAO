@@ -11,257 +11,22 @@
       name="claude:search"
       content="Bilingual (French/English) maintenance app (simplified CMMS) for the 13 machines of the ENSTA mechanical workshop: breakdown reporting, machine status, KPIs (Pareto, MTTR, MTBF), preventive inspections and a 108-task preventive maintenance plan with due dates. Tabbed dashboard."
     />
-    <style>
-      :root {
-        --bg: #fff;
-        --fg: #111;
-        --mut: #5f6368;
-        --card: #f5f6f8;
-        --line: #d5d8de;
-        --ok: #1b7f3b;
-        --ko: #b3261e;
-        --acc: #1f3864;
-        --okbg: #e3f4e8;
-        --kobg: #fbe5e3;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          --bg: #15171a;
-          --fg: #eceef1;
-          --mut: #a0a5ad;
-          --card: #1f2226;
-          --line: #383d44;
-          --ok: #5fd183;
-          --ko: #ff8a80;
-          --acc: #9db8ee;
-          --okbg: #17321f;
-          --kobg: #3a1d1b;
-        }
-      }
-      :root[data-theme="dark"] {
-        --bg: #15171a;
-        --fg: #eceef1;
-        --mut: #a0a5ad;
-        --card: #1f2226;
-        --line: #383d44;
-        --ok: #5fd183;
-        --ko: #ff8a80;
-        --acc: #9db8ee;
-        --okbg: #17321f;
-        --kobg: #3a1d1b;
-      }
-      :root {
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-      html {
-        scroll-padding-top: env(safe-area-inset-top, 0px);
-      }
-      *,
-      *::before,
-      *::after {
-        box-sizing: inherit;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--fg);
-        font:
-          15px/1.45 system-ui,
-          -apple-system,
-          "Segoe UI",
-          Arial,
-          sans-serif;
-      }
-      main {
-        max-width: 1040px;
-        margin: 0 auto;
-        padding: 16px;
-      }
-      .top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 10px;
-      }
-      h1 {
-        font-size: 20px;
-        margin: 0 0 2px;
-      }
-      h2 {
-        font-size: 16px;
-        margin: 20px 0 8px;
-      }
-      .sub {
-        color: var(--mut);
-        font-size: 13px;
-        margin: 0 0 12px;
-      }
-      .lang {
-        display: flex;
-        gap: 4px;
-        flex: none;
-      }
-      .lang button {
-        padding: 5px 10px;
-      }
-      nav {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-        margin: 10px 0 16px;
-      }
-      nav button,
-      .btn {
-        font: inherit;
-        border: 1px solid var(--line);
-        background: var(--card);
-        color: var(--fg);
-        padding: 7px 12px;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      nav button.on,
-      .btn.p,
-      .btn.on {
-        background: var(--acc);
-        color: var(--bg);
-        border-color: var(--acc);
-      }
-      .kpis {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-        gap: 10px;
-      }
-      .k {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 12px;
-      }
-      .k b {
-        display: block;
-        font-size: 24px;
-      }
-      .k span {
-        color: var(--mut);
-        font-size: 12px;
-      }
-      .wrap {
-        overflow-x: auto;
-      }
-      table {
-        border-collapse: collapse;
-        width: 100%;
-        min-width: 560px;
-      }
-      th,
-      td {
-        border-bottom: 1px solid var(--line);
-        padding: 7px 8px;
-        text-align: left;
-        font-size: 14px;
-        vertical-align: top;
-      }
-      th {
-        font-size: 12px;
-        color: var(--mut);
-      }
-      table.pl {
-        min-width: 900px;
-      }
-      table.pl td {
-        font-size: 13px;
-      }
-      td small {
-        color: var(--mut);
-        display: block;
-      }
-      .tag {
-        padding: 2px 8px;
-        border-radius: 99px;
-        font-size: 12px;
-        white-space: nowrap;
-        background: var(--card);
-        color: var(--mut);
-      }
-      .ok {
-        background: var(--okbg);
-        color: var(--ok);
-      }
-      .ko {
-        background: var(--kobg);
-        color: var(--ko);
-      }
-      .bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin: 5px 0;
-        font-size: 13px;
-      }
-      .bar i {
-        display: block;
-        height: 14px;
-        background: var(--acc);
-        border-radius: 3px;
-      }
-      .bar .l {
-        width: 190px;
-        flex: none;
-      }
-      label {
-        display: block;
-        font-size: 13px;
-        margin: 10px 0 3px;
-        color: var(--mut);
-      }
-      select,
-      input,
-      textarea {
-        font: inherit;
-        width: 100%;
-        max-width: 460px;
-        padding: 8px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--bg);
-        color: var(--fg);
-      }
-      td input[type="date"] {
-        max-width: 150px;
-        padding: 4px;
-      }
-      .row {
-        display: flex;
-        gap: 14px;
-        flex-wrap: wrap;
-        align-items: flex-end;
-      }
-      .row > div {
-        flex: 1;
-        min-width: 200px;
-      }
-      .note {
-        background: var(--card);
-        border-left: 4px solid var(--ko);
-        padding: 8px 12px;
-        border-radius: 6px;
-        font-size: 13px;
-        margin: 10px 0;
-      }
-      ul {
-        margin: 4px 0 0 18px;
-        padding: 0;
-      }
-      .hid {
-        display: none;
-      }
-    </style>
+    <meta name="theme-color" content="#101f36">
+    <link rel="icon" type="image/png" href="assets/Image/ensta.png">
+    <link rel="stylesheet" href="assets/css/style.css" />
   </head>
   <body>
-    <main>
+    <a class="skip" href="#content">Aller au contenu / Skip to content</a>
+    <aside class="sidebar">
+      <a class="brand" href="#content" aria-label="GMAO ENSTA ? Accueil">
+        <span class="brand-mark"><img src="assets/Image/ensta.png" alt="ENSTA" width="72" height="72" decoding="async" fetchpriority="high"></span>
+        <span class="brand-name">GMAO<small>ENSTA ? GIM</small></span>
+      </a>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav id="nav" aria-label="Navigation principale"></nav>
+      <div class="sidebar-foot"><span class="workspace-badge">GIM STUDENTS</span><b>Laboratoire de m?canique</b><span>Industrial maintenance<br>&amp; engineering</span></div>
+    </aside>
+    <main id="content">
       <div class="top">
         <div>
           <h1 id="h1"></h1>
@@ -272,12 +37,12 @@
           ><button class="btn" data-lg="en">EN</button>
         </div>
       </div>
-      <nav id="nav"></nav>
-      <section id="dash"></section>
-      <section id="mach" class="hid"></section>
-      <section id="decl" class="hid"></section>
-      <section id="prev" class="hid"></section>
-      <section id="plan" class="hid"></section>
+      <div class="page-heading"><div><div class="eyebrow" id="eyebrow"></div><h2 id="page-title"></h2><p id="page-desc"></p></div><button class="btn p" data-t="decl" id="quick-report"></button></div>
+      <section aria-label="Maintenance" id="dash"></section>
+      <section aria-label="Maintenance" id="mach" class="hid"></section>
+      <section aria-label="Maintenance" id="decl" class="hid"></section>
+      <section aria-label="Maintenance" id="prev" class="hid"></section>
+      <section aria-label="Maintenance" id="plan" class="hid"></section>
       <p class="sub" id="mode"></p>
     </main>
     <script>
@@ -1800,7 +1565,7 @@
                     `<div class="bar"><span class="l">${e(k)}</span><i style="width:${(v / mx) * 55 + 3}%"></i><b>${v}</b></div>`,
                 )
                 .join("")
-            : `<p class="sub">${t("nodata")}</p>`;
+            : `<div class="empty"><b>${t("nodata")}</b>${lang === "en" ? "Your reports will appear here as you use the app." : "Vos donn?es appara?tront ici au fil des d?clarations."}</div>`;
         };
         return `<div class="kpis"><div class="k"><b>${ok} / ${n}</b><span>${t("k1")} (${dec((ok / n) * 100)} %)</span></div>
   <div class="k"><b>${n - ok}</b><span>${t("k2")}</span></div>
@@ -1808,11 +1573,11 @@
   <div class="k"><b>${f(mttr, lang === "en" ? " d" : " j")}</b><span>${t("k4")}</span></div>
   <div class="k"><b>${f(mtbf, lang === "en" ? " d" : " j")}</b><span>${t("k5")}</span></div>
   <div class="k"><b>${disp == null ? "—" : dec(disp * 100) + " %"}</b><span>${t("k6")}</span></div></div>
-  <p class="sub">${t("dnote")}</p><h2>${t("pareto")}</h2>${bars(sym)}<h2>${t("byModel")}</h2>${bars(typ)}`;
+  <p class="sub">${t("dnote")}</p><div class="panels"><div class="panel"><h2>${t("pareto")}</h2>${bars(sym)}</div><div class="panel"><h2>${t("byModel")}</h2>${bars(typ)}</div></div><div class="panel"><h2>${lang === "en" ? "Keep your workshop running" : "Gardez le contr?le de votre atelier"}</h2><div class="row"><button class="btn" data-t="mach">${t("tmach")} ?</button><button class="btn" data-t="prev">${t("tprev")} ?</button><button class="btn" data-t="plan">${t("tplan")} ?</button></div></div>`;
       }
       function mach() {
         return (
-          `<div class="wrap"><table><tr><th>${t("code")}</th><th>${t("model")}</th><th>${t("state")}</th><th>${t("lastInsp")}</th></tr>` +
+          `<div class="toolbar"><input id="machine-search" type="search" aria-label="${lang === "en" ? "Search machines" : "Rechercher une machine"}" placeholder="${lang === "en" ? "Search by code or model?" : "Rechercher par code ou mod?le?"}"><span>${Object.keys(M).length} ${lang === "en" ? "machines in the workshop" : "machines dans l?atelier"}</span></div><div class="wrap"><table id="machine-table"><tr><th>${t("code")}</th><th>${t("model")}</th><th>${t("state")}</th><th>${t("lastInsp")}</th></tr>` +
           Object.values(M)
             .map(
               (m) =>
@@ -1827,15 +1592,15 @@
           sl = (s) => (lang === "en" ? SYME[SYM.indexOf(s)] || s : s);
         return (
           `<p class="sub">${t("dtext")}</p>
-  <label>${t("fm")}</label><select id="fm">${Object.values(M)
+  <label for="fm">${t("fm")}</label><select id="fm">${Object.values(M)
     .map(
       (m) =>
         `<option value="${e(m.code)}">${e(m.code)} – ${e(tr(m.nom))}</option>`,
     )
     .join("")}</select>
-  <label>${t("fd")}</label><input type="date" id="fd" value="${today()}">
-  <label>${t("fs")}</label><select id="fs">${SYM.map((s, i) => `<option value="${e(s)}">${e(lang === "en" ? SYME[i] : s)}</option>`).join("")}</select>
-  <label>${t("ft")}</label><textarea id="ft" rows="3" maxlength="300" placeholder="${t("ph")}"></textarea>
+  <label for="fd">${t("fd")}</label><input type="date" id="fd" value="${today()}">
+  <label for="fs">${t("fs")}</label><select id="fs">${SYM.map((s, i) => `<option value="${e(s)}">${e(lang === "en" ? SYME[i] : s)}</option>`).join("")}</select>
+  <label for="ft">${t("ft")}</label><textarea id="ft" rows="3" maxlength="300" placeholder="${t("ph")}"></textarea>
   <p><button class="btn p" id="fgo">${t("save")}</button></p>
   <h2>${t("open")} (${open.length})</h2>` +
           (open.length
@@ -1898,8 +1663,8 @@
           };
         });
         const c = (z) => rows.filter((r) => r.s === z).length;
-        return `<div class="row"><div><label>${t("pm")}</label><select id="pm">${ms.map((x) => `<option value="${e(x.code)}"${x.code === pmSel ? " selected" : ""}>${e(x.code)} – ${e(tr(x.nom))}</option>`).join("")}</select></div>
-  <div><label>${t("hpj")}</label><input type="number" id="hpj" min="0.1" step="0.5" value="${hpj}"></div></div>
+        return `<div class="row"><div><label for="pm">${t("pm")}</label><select id="pm">${ms.map((x) => `<option value="${e(x.code)}"${x.code === pmSel ? " selected" : ""}>${e(x.code)} – ${e(tr(x.nom))}</option>`).join("")}</select></div>
+  <div><label for="hpj">${t("hpj")}</label><input type="number" id="hpj" min="0.1" step="0.5" value="${hpj}"></div></div>
   <div class="kpis" style="margin-top:12px"><div class="k"><b>${c("ko")}</b><span>${t("psum")}</span></div><div class="k"><b>${c("ok")}</b><span>${t("pdone")}</span></div><div class="k"><b>${c("ev")}</b><span>${t("pev")}</span></div></div>
   <p class="sub" style="margin-top:10px">${t("pnote")} ${lang === "en" ? t("ptxt") : ""}</p>
   <div class="wrap"><table class="pl"><tr><th>${t("hID")}</th><th>${t("hSub")}</th><th>${t("hTask")}</th><th>${t("hType")}</th><th>${t("hPer")}</th><th>${t("hStop")}</th><th>${t("hLast")}</th><th>${t("hDue")}</th><th>${t("status")}</th></tr>${rows.map((r) => r.h).join("")}</table></div>`;
@@ -1914,6 +1679,14 @@
             return x ? x.value : null;
           });
         document.documentElement.lang = lang;
+        const english = lang === "en";
+        document.getElementById("eyebrow").textContent = english ? "MAINTENANCE WORKSPACE" : "ESPACE MAINTENANCE";
+        document.getElementById("page-title").textContent = t("t" + tab);
+        const descriptions = {dash:["Une vue d?ensemble pour anticiper et agir au bon moment.","An overview to help you anticipate and take action."],mach:["Consultez votre parc et mettez ? jour l??tat des ?quipements.","Browse your equipment and update machine status."],decl:["Signalez un incident et suivez sa r?solution.","Report an incident and track its resolution."],prev:["Suivez les inspections pour garder vos machines op?rationnelles.","Track inspections to keep your machines running."],plan:["Organisez les interventions et suivez chaque ?ch?ance.","Organise maintenance and track every due date."]};
+        document.getElementById("page-desc").textContent = descriptions[tab][english ? 1 : 0];
+        const quick = document.getElementById("quick-report");
+        quick.textContent = "+ " + t("tdecl");
+        quick.hidden = tab === "decl";
         document.title = t("title");
         document.getElementById("h1").textContent = t("title");
         document.getElementById("sub").textContent = t("sub");
@@ -1922,11 +1695,11 @@
           .forEach((b) => b.classList.toggle("on", b.dataset.lg === lang));
         document.getElementById("nav").innerHTML = TABS.map(
           (x) =>
-            `<button data-t="${x}"${x === tab ? ' class="on"' : ""}>${t("t" + x)}</button>`,
+            `<button data-t="${x}" aria-current="${x === tab ? "page" : "false"}"${x === tab ? ' class="on"' : ""}><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${({dash:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',mach:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M7 6V3h10v3M3 12h18M8 16h1m6 0h1"/>',decl:'<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3v1"/>',prev:'<path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7l8-4Z"/><path d="m8 12 3 3 5-6"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h3m4 0h3"/>'})[x]}</svg>${t("t" + x)}</button>`,
         ).join("");
         TABS.forEach((x) => {
           const s = document.getElementById(x);
-          s.innerHTML = FN[x]();
+          if (x === tab) s.innerHTML = FN[x]();
           s.classList.toggle("hid", x !== tab);
         });
         ids.forEach((i, k) => {
@@ -1939,6 +1712,17 @@
         }
         document.getElementById("mode").textContent =
           mode === "db" ? t("dbm") : t("loc");
+      }
+      document.addEventListener("input", (ev) => {
+        if (ev.target.id !== "machine-search") return;
+        const q = ev.target.value.trim().toLocaleLowerCase();
+        document.querySelectorAll("#machine-table tr").forEach((row, i) => {
+          if (i) row.hidden = !Array.from(row.cells).slice(0, 2).some(cell => cell.textContent.toLocaleLowerCase().includes(q));
+        });
+      });
+      function notify(message) {
+        document.querySelector(".toast")?.remove();
+        const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = message; document.body.append(el); setTimeout(() => el.remove(), 3500);
       }
       document.addEventListener("change", (ev) => {
         const x = ev.target,
@@ -1967,6 +1751,10 @@
         if (b && b.id === "fgo") {
           const v = (i) => document.getElementById(i).value,
             m = v("fm");
+          if (!v("fd") || v("fd") > today()) {
+            notify(lang === "en" ? "Choose a valid date, today or earlier." : "Choisissez une date valide, aujourd?hui ou ant?rieure.");
+            document.getElementById("fd").focus(); return;
+          }
           save("pannes", "p" + Date.now(), {
             machine: m,
             date: v("fd") || today(),
@@ -1975,6 +1763,8 @@
             clos: "",
           });
           save("machines", m, { ...M[m], etat: "Hors service" });
+          document.getElementById("ft").value = "";
+          notify(lang === "en" ? "Breakdown saved. Machine marked out of service." : "Panne enregistr?e. Machine marqu?e hors service.");
         }
         if (d.c) {
           const p = P[d.c];
