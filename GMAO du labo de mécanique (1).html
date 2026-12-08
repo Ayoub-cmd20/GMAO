@@ -1,0 +1,2018 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>GMAO du labo de mécanique</title>
+    <meta
+      name="claude:search"
+      content="Bilingual (French/English) maintenance app (simplified CMMS) for the 13 machines of the ENSTA mechanical workshop: breakdown reporting, machine status, KPIs (Pareto, MTTR, MTBF), preventive inspections and a 108-task preventive maintenance plan with due dates. Tabbed dashboard."
+    />
+    <style>
+      :root {
+        --bg: #fff;
+        --fg: #111;
+        --mut: #5f6368;
+        --card: #f5f6f8;
+        --line: #d5d8de;
+        --ok: #1b7f3b;
+        --ko: #b3261e;
+        --acc: #1f3864;
+        --okbg: #e3f4e8;
+        --kobg: #fbe5e3;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #15171a;
+          --fg: #eceef1;
+          --mut: #a0a5ad;
+          --card: #1f2226;
+          --line: #383d44;
+          --ok: #5fd183;
+          --ko: #ff8a80;
+          --acc: #9db8ee;
+          --okbg: #17321f;
+          --kobg: #3a1d1b;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #15171a;
+        --fg: #eceef1;
+        --mut: #a0a5ad;
+        --card: #1f2226;
+        --line: #383d44;
+        --ok: #5fd183;
+        --ko: #ff8a80;
+        --acc: #9db8ee;
+        --okbg: #17321f;
+        --kobg: #3a1d1b;
+      }
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.45 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 2px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 20px 0 8px;
+      }
+      .sub {
+        color: var(--mut);
+        font-size: 13px;
+        margin: 0 0 12px;
+      }
+      .lang {
+        display: flex;
+        gap: 4px;
+        flex: none;
+      }
+      .lang button {
+        padding: 5px 10px;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 10px 0 16px;
+      }
+      nav button,
+      .btn {
+        font: inherit;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--fg);
+        padding: 7px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      nav button.on,
+      .btn.p,
+      .btn.on {
+        background: var(--acc);
+        color: var(--bg);
+        border-color: var(--acc);
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+      }
+      .k {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .k b {
+        display: block;
+        font-size: 24px;
+      }
+      .k span {
+        color: var(--mut);
+        font-size: 12px;
+      }
+      .wrap {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 560px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 7px 8px;
+        text-align: left;
+        font-size: 14px;
+        vertical-align: top;
+      }
+      th {
+        font-size: 12px;
+        color: var(--mut);
+      }
+      table.pl {
+        min-width: 900px;
+      }
+      table.pl td {
+        font-size: 13px;
+      }
+      td small {
+        color: var(--mut);
+        display: block;
+      }
+      .tag {
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-size: 12px;
+        white-space: nowrap;
+        background: var(--card);
+        color: var(--mut);
+      }
+      .ok {
+        background: var(--okbg);
+        color: var(--ok);
+      }
+      .ko {
+        background: var(--kobg);
+        color: var(--ko);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 5px 0;
+        font-size: 13px;
+      }
+      .bar i {
+        display: block;
+        height: 14px;
+        background: var(--acc);
+        border-radius: 3px;
+      }
+      .bar .l {
+        width: 190px;
+        flex: none;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        margin: 10px 0 3px;
+        color: var(--mut);
+      }
+      select,
+      input,
+      textarea {
+        font: inherit;
+        width: 100%;
+        max-width: 460px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      td input[type="date"] {
+        max-width: 150px;
+        padding: 4px;
+      }
+      .row {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+      }
+      .row > div {
+        flex: 1;
+        min-width: 200px;
+      }
+      .note {
+        background: var(--card);
+        border-left: 4px solid var(--ko);
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        margin: 10px 0;
+      }
+      ul {
+        margin: 4px 0 0 18px;
+        padding: 0;
+      }
+      .hid {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <div>
+          <h1 id="h1"></h1>
+          <p class="sub" id="sub"></p>
+        </div>
+        <div class="lang" id="lang">
+          <button class="btn" data-lg="fr">FR</button
+          ><button class="btn" data-lg="en">EN</button>
+        </div>
+      </div>
+      <nav id="nav"></nav>
+      <section id="dash"></section>
+      <section id="mach" class="hid"></section>
+      <section id="decl" class="hid"></section>
+      <section id="prev" class="hid"></section>
+      <section id="plan" class="hid"></section>
+      <p class="sub" id="mode"></p>
+    </main>
+    <script>
+      const PLAN = [
+        [
+          "1A-01",
+          "Tour 1A616",
+          "Broche",
+          "Broche et roulements avant",
+          "Jeu radial/axial excessif, grippage",
+          "Contrôler le jeu radial/axial de la broche au comparateur et consigner la valeur",
+          "Contrôle / mesure",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "1A-02",
+          "Tour 1A616",
+          "Broche",
+          "Broche et roulements avant",
+          "Jeu radial/axial excessif, grippage",
+          "Écouter la broche en marche, contrôler l’échauffement et les vibrations",
+          "Inspection",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "1A-03",
+          "Tour 1A616",
+          "Broche",
+          "Broche et roulements avant",
+          "Jeu radial/axial excessif, grippage",
+          "Vidanger l’huile du circuit de broche et contrôler son état",
+          "Lubrification",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "1A-04",
+          "Tour 1A616",
+          "Embrayage / frein",
+          "Embrayage à friction et frein",
+          "Patinage, absence d’inversion, freinage lent",
+          "Régler la tension des disques de friction (embrayage / frein)",
+          "Réglage",
+          "Trimestriel (90 jours)",
+          "Oui",
+        ],
+        [
+          "1A-05",
+          "Tour 1A616",
+          "Embrayage / frein",
+          "Embrayage à friction et frein",
+          "Patinage, absence d’inversion, freinage lent",
+          "Vérifier le temps d’arrêt de la broche et le circuit de freinage à courant continu",
+          "Essai fonctionnel",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "1A-06",
+          "Tour 1A616",
+          "Boîte de vitesses",
+          "Boîte de vitesses et courroies trapézoïdales",
+          "Patinage des courroies, rupture de dent, blocage de baladeur",
+          "Contrôler l’état et la tension des courroies trapézoïdales",
+          "Contrôle / mesure",
+          "Mensuel (30 jours)",
+          "Oui",
+        ],
+        [
+          "1A-07",
+          "Tour 1A616",
+          "Boîte de vitesses",
+          "Boîte de vitesses et courroies trapézoïdales",
+          "Patinage des courroies, rupture de dent, blocage de baladeur",
+          "Vérifier le verrouillage mécanique (changement de vitesse à l’arrêt uniquement), le niveau d’huile et l’absence de bruit anormal",
+          "Inspection",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "1A-08",
+          "Tour 1A616",
+          "Boîte d’alimentation",
+          "Boîte d’alimentation et vis-mère",
+          "Usure du filetage de la vis-mère ou de l’écrou",
+          "Nettoyer la vis-mère après usinage (copeaux abrasifs)",
+          "Nettoyage",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "1A-09",
+          "Tour 1A616",
+          "Boîte d’alimentation",
+          "Boîte d’alimentation et vis-mère",
+          "Usure du filetage de la vis-mère ou de l’écrou",
+          "Graisser la vis-mère",
+          "Lubrification",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "1A-10",
+          "Tour 1A616",
+          "Boîte d’alimentation",
+          "Boîte d’alimentation et vis-mère",
+          "Usure du filetage de la vis-mère ou de l’écrou",
+          "Contrôler le jeu d’inversion et l’usure de la vis-mère et de l’écrou",
+          "Contrôle / mesure",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "1A-11",
+          "Tour 1A616",
+          "Chariot / banc",
+          "Traînard / tablier et glissières du banc",
+          "Grippage, usure inégale, blocage de crémaillère",
+          "Lubrifier les glissières du banc et du traînard avant chaque poste",
+          "Lubrification",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "1A-12",
+          "Tour 1A616",
+          "Chariot / banc",
+          "Traînard / tablier et glissières du banc",
+          "Grippage, usure inégale, blocage de crémaillère",
+          "Vérifier l’état et la propreté des racleurs de glissières",
+          "Inspection",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "1A-13",
+          "Tour 1A616",
+          "Refroidissement",
+          "Pompe d’arrosage et bac",
+          "Débit nul ou insuffisant",
+          "Nettoyer le bac à copeaux et le filtre d’aspiration de la pompe",
+          "Nettoyage",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "1A-14",
+          "Tour 1A616",
+          "Électrique",
+          "Moteur principal DG",
+          "Surchauffe, grillage des enroulements, refus de démarrer",
+          "Surveiller l’indicateur de charge de la poupée : l’aiguille ne doit pas rester en zone critique",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "1A-15",
+          "Tour 1A616",
+          "Électrique",
+          "Moteur principal DG",
+          "Surchauffe, grillage des enroulements, refus de démarrer",
+          "Contrôler l’isolement des enroulements et la présence des 3 phases",
+          "Essai fonctionnel",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "1A-16",
+          "Tour 1A616",
+          "Électrique",
+          "Contacteurs magnétiques",
+          "Collage des contacts, bobine grillée",
+          "Dépoussiérer l’armoire électrique",
+          "Nettoyage",
+          "Mensuel (30 jours)",
+          "Oui",
+        ],
+        [
+          "1A-17",
+          "Tour 1A616",
+          "Électrique",
+          "Contacteurs magnétiques",
+          "Collage des contacts, bobine grillée",
+          "Contrôler l’état des contacts principaux et auxiliaires des contacteurs",
+          "Inspection",
+          "Trimestriel (90 jours)",
+          "Oui",
+        ],
+        [
+          "1A-18",
+          "Tour 1A616",
+          "Électrique",
+          "Relais de contrôle de vitesse",
+          "Contact bloqué fermé (courant de freinage maintenu)",
+          "Tester la coupure du courant de freinage par le relais",
+          "Essai fonctionnel",
+          "Trimestriel (90 jours)",
+          "Oui",
+        ],
+        [
+          "1A-19",
+          "Tour 1A616",
+          "Électrique",
+          "Fusibles",
+          "Fusion de l’élément fusible",
+          "Vérifier les calibres des fusibles et l’état des porte-fusibles. Remplacer uniquement par le calibre exact",
+          "Inspection",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "1A-20",
+          "Tour 1A616",
+          "Électrique",
+          "Transformateur et éclairage",
+          "Rupture d’enroulement, perte de tension secondaire",
+          "Vérifier le câble articulé du support d’éclairage , la lampe et la tension",
+          "Inspection",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "16-01",
+          "Tour 16K20",
+          "Poupée / broche",
+          "Broche et roulements avant/arrière",
+          "Jeu excessif, échauffement ou grippage",
+          "Vérifier l’indicateur de débit d’huile (rotation) avant démarrage et en marche ; arrêt immédiat s’il ne tourne pas",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-02",
+          "Tour 16K20",
+          "Poupée / broche",
+          "Broche et roulements avant/arrière",
+          "Jeu excessif, échauffement ou grippage",
+          "Mesurer la température des roulements et le jeu de la broche",
+          "Contrôle / mesure",
+          "Semestriel (182 jours)",
+          "Non",
+        ],
+        [
+          "16-03",
+          "Tour 16K20",
+          "Poupée / broche",
+          "Broche et roulements avant/arrière",
+          "Jeu excessif, échauffement ou grippage",
+          "Inspecter et régler les roulements de broche",
+          "Réglage",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "16-04",
+          "Tour 16K20",
+          "Lubrification",
+          "Lubrification centrale : pompe à engrenages, filtres, distribution",
+          "Débit d’huile nul ou insuffisant, filtre colmaté",
+          "Contrôler le niveau d’huile et la rotation de l’indicateur avant mise en service",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-05",
+          "Tour 16K20",
+          "Lubrification",
+          "Lubrification centrale : pompe à engrenages, filtres, distribution",
+          "Débit d’huile nul ou insuffisant, filtre colmaté",
+          "Nettoyer le filtre à mailles (aussi avant et après chaque vidange)",
+          "Nettoyage",
+          "Mensuel (30 jours)",
+          "Oui",
+        ],
+        [
+          "16-06",
+          "Tour 16K20",
+          "Lubrification",
+          "Lubrification centrale : pompe à engrenages, filtres, distribution",
+          "Débit d’huile nul ou insuffisant, filtre colmaté",
+          "Vidanger l’huile de la poupée et de la boîte d’avances, nettoyer le réservoir et les filtres",
+          "Lubrification",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "16-07",
+          "Tour 16K20",
+          "Poupée / vitesses",
+          "Trains d’engrenages et sélecteur coulissant",
+          "Usure/écaillage des dents, engagement incomplet",
+          "Contrôler l’engagement et le bruit à chaque changement de vitesse ; ne pas forcer le sélecteur",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-08",
+          "Tour 16K20",
+          "Poupée / vitesses",
+          "Trains d’engrenages et sélecteur coulissant",
+          "Usure/écaillage des dents, engagement incomplet",
+          "Inspecter engrenages et fourchettes de sélection capots déposés",
+          "Inspection",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "16-09",
+          "Tour 16K20",
+          "Entraînement",
+          "Embrayage à friction et tringlerie",
+          "Patinage, engagement ou désengagement incomplet",
+          "Essai fonctionnel de l’embrayage : engagement et désengagement complets avant utilisation",
+          "Essai fonctionnel",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-10",
+          "Tour 16K20",
+          "Entraînement",
+          "Embrayage à friction et tringlerie",
+          "Patinage, engagement ou désengagement incomplet",
+          "Inspecter les éléments de friction et la tringlerie ; régler machine isolée, selon le manuel",
+          "Réglage",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "16-11",
+          "Tour 16K20",
+          "Freinage broche",
+          "Bande de frein de broche",
+          "Freinage lent ou inefficace",
+          "Observer le temps d’arrêt de la broche à chaque poste",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-12",
+          "Tour 16K20",
+          "Freinage broche",
+          "Bande de frein de broche",
+          "Freinage lent ou inefficace",
+          "Inspecter la bande de frein (usure, tension) ; régler ou remplacer",
+          "Réglage",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "16-13",
+          "Tour 16K20",
+          "Boîte d’avances",
+          "Engrenages, arbres et roulements de la boîte d’avances",
+          "Avance irrégulière, bruit, perte d’avance",
+          "Contrôler le niveau d’huile et l’indicateur de la boîte d’avances ; vérifier les avances avant usinage",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-14",
+          "Tour 16K20",
+          "Boîte d’avances",
+          "Engrenages, arbres et roulements de la boîte d’avances",
+          "Avance irrégulière, bruit, perte d’avance",
+          "Inspecter engrenages, arbres et roulements de la boîte d’avances",
+          "Inspection",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "16-15",
+          "Tour 16K20",
+          "Filetage",
+          "Vis-mère, paliers et écrou en deux parties",
+          "Usure, jeu, erreur de pas",
+          "Lubrifier les supports de la vis-mère",
+          "Lubrification",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "16-16",
+          "Tour 16K20",
+          "Filetage",
+          "Vis-mère, paliers et écrou en deux parties",
+          "Usure, jeu, erreur de pas",
+          "Nettoyer la vis-mère et vérifier sa protection contre les copeaux",
+          "Nettoyage",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-17",
+          "Tour 16K20",
+          "Filetage",
+          "Vis-mère, paliers et écrou en deux parties",
+          "Usure, jeu, erreur de pas",
+          "Contrôler l’engagement de l’écrou et le jeu ; vérifier le pas sur éprouvette après réglage",
+          "Contrôle / mesure",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "16-18",
+          "Tour 16K20",
+          "Chariot / banc",
+          "Glissières du banc, guides et lardons du chariot",
+          "Usure, jeu excessif, grippage",
+          "Nettoyer les glissières et huiler en début et en milieu de poste jusqu’à film d’huile visible (2 fois par poste)",
+          "Lubrification",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-19",
+          "Tour 16K20",
+          "Chariot / banc",
+          "Glissières du banc, guides et lardons du chariot",
+          "Usure, jeu excessif, grippage",
+          "Vérifier les racleurs et le réglage des lardons",
+          "Inspection",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "16-20",
+          "Tour 16K20",
+          "Chariot / banc",
+          "Glissières du banc, guides et lardons du chariot",
+          "Usure, jeu excessif, grippage",
+          "Contrôle géométrique du banc et du chariot",
+          "Contrôle / mesure",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "16-21",
+          "Tour 16K20",
+          "Chariot transversal",
+          "Vis, écrou, guides du chariot transversal et du porte-outil",
+          "Jeu, usure, perte de rigidité",
+          "Lubrifier les glissières du chariot transversal et du porte-outil ; nettoyer les surfaces et retirer les copeaux",
+          "Lubrification",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-22",
+          "Tour 16K20",
+          "Chariot transversal",
+          "Vis, écrou, guides du chariot transversal et du porte-outil",
+          "Jeu, usure, perte de rigidité",
+          "Contrôler le jeu et régler les lardons",
+          "Réglage",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "16-23",
+          "Tour 16K20",
+          "Chariot transversal",
+          "Vis, écrou, guides du chariot transversal et du porte-outil",
+          "Jeu, usure, perte de rigidité",
+          "Inspecter vis et écrou du chariot transversal",
+          "Inspection",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "16-24",
+          "Tour 16K20",
+          "Poupée mobile",
+          "Corps, fourreau et système de serrage",
+          "Désalignement, serrage insuffisant, fourreau grippé",
+          "Lubrifier la poupée mobile ; vérifier le serrage et le mouvement du fourreau",
+          "Lubrification",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "16-25",
+          "Tour 16K20",
+          "Poupée mobile",
+          "Corps, fourreau et système de serrage",
+          "Désalignement, serrage insuffisant, fourreau grippé",
+          "Contrôler l’alignement de la poupée mobile avec la broche",
+          "Contrôle / mesure",
+          "Annuel (365 jours)",
+          "Non",
+        ],
+        [
+          "16-26",
+          "Tour 16K20",
+          "Refroidissement",
+          "Pompe, réservoir, filtre et buse d’arrosage",
+          "Pompe à l’arrêt, débit insuffisant, buse obstruée",
+          "Vérifier le niveau de liquide et le débit avant utilisation",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-27",
+          "Tour 16K20",
+          "Refroidissement",
+          "Pompe, réservoir, filtre et buse d’arrosage",
+          "Pompe à l’arrêt, débit insuffisant, buse obstruée",
+          "Nettoyer bac, filtre et buse. Si la pompe ne démarre pas, contrôler le fusible puis faire appel à un électricien",
+          "Nettoyage",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "16-28",
+          "Tour 16K20",
+          "Porte-pièce",
+          "Mandrin, fixation sur broche et serrage de la pièce",
+          "Serrage insuffisant, mandrin desserré",
+          "Inspecter mors et fixation du mandrin ; vérifier le serrage de la pièce avant chaque démarrage ; ne jamais laisser la clé sur le mandrin",
+          "Sécurité",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-29",
+          "Tour 16K20",
+          "Porte-pièce",
+          "Mandrin, fixation sur broche et serrage de la pièce",
+          "Serrage insuffisant, mandrin desserré",
+          "Contrôler l’usure des mors et le serrage des vis de fixation du mandrin",
+          "Contrôle / mesure",
+          "Mensuel (30 jours)",
+          "Oui",
+        ],
+        [
+          "16-30",
+          "Tour 16K20",
+          "Installation",
+          "Banc, fondation et ancrage",
+          "Perte de niveau, ancrage desserré, vibrations",
+          "Contrôler la mise à niveau et l’ancrage de la machine",
+          "Contrôle / mesure",
+          "Annuel (365 jours)",
+          "Non",
+        ],
+        [
+          "16-31",
+          "Tour 16K20",
+          "Installation",
+          "Banc, fondation et ancrage",
+          "Perte de niveau, ancrage desserré, vibrations",
+          "Contrôler niveau et ancrage après déplacement de la machine ou travaux de fondation",
+          "Contrôle / mesure",
+          "Après déplacement / travaux",
+          "Oui",
+        ],
+        [
+          "16-32",
+          "Tour 16K20",
+          "Électrique",
+          "Moteur principal et transmission",
+          "Surchauffe, déclenchement, perte de couple",
+          "Observer le moteur à chaque poste ; en cas de déclenchement du relais thermique, rechercher la cause (ne pas réarmer à répétition)",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-33",
+          "Tour 16K20",
+          "Électrique",
+          "Moteur principal et transmission",
+          "Surchauffe, déclenchement, perte de couple",
+          "Contrôle électrique : alimentation, connexions, courant, isolement",
+          "Essai fonctionnel",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "16-34",
+          "Tour 16K20",
+          "Électrique / sécurité",
+          "Armoire, protections et verrouillages de sécurité",
+          "Verrouillage inopérant, composant de protection défaillant",
+          "Essai des verrouillages : la machine ne doit pas démarrer porte d’armoire, capot des roues de rechange ou protecteur de mandrin ouverts. Ne jamais shunter",
+          "Sécurité",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "16-35",
+          "Tour 16K20",
+          "Électrique / sécurité",
+          "Armoire, protections et verrouillages de sécurité",
+          "Verrouillage inopérant, composant de protection défaillant",
+          "Reprendre l’essai des verrouillages après toute intervention électrique",
+          "Sécurité",
+          "Après intervention électrique",
+          "Oui",
+        ],
+        [
+          "TB-01",
+          "Tour TB-320",
+          "Poupée",
+          "Broche",
+          "Faux-rond / jeu > 0,01 mm, usure des tourillons",
+          "Contrôler faux-rond et jeu de la broche au comparateur (seuil 0,01 mm), faire un essai d’usinage ; rectifier ou remplacer en révision",
+          "Contrôle / mesure",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "TB-02",
+          "Tour TB-320",
+          "Poupée",
+          "Palier lisse avant en bronze",
+          "Usure, grippage, échauffement",
+          "Vérifier le débit d’huile et la température du palier avant",
+          "Contrôle / mesure",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "TB-03",
+          "Tour TB-320",
+          "Poupée",
+          "Palier lisse avant en bronze",
+          "Usure, grippage, échauffement",
+          "Après tout réglage du palier : mesurer la température ; respecter le rodage de et l’échauffement avant la grande vitesse",
+          "Contrôle / mesure",
+          "Après réglage / remplacement",
+          "Non",
+        ],
+        [
+          "TB-04",
+          "Tour TB-320",
+          "Poupée",
+          "Roulement arrière + butée",
+          "Jeu axial > 0,015 mm, usure",
+          "Contrôler température, bruit et jeu axial (≤ 0,015 mm) du roulement arrière ; régler et freiner l’écrou",
+          "Contrôle / mesure",
+          "Toutes les 1 450 h",
+          "Oui",
+        ],
+        [
+          "TB-05",
+          "Tour TB-320",
+          "Transmission",
+          "Courroies trapézoïdales",
+          "Patinage, usure, rupture (maillon faible déclaré)",
+          "Vérifier l’état et la tension des courroies ; ajuster ; tenir des courroies de rechange ;",
+          "Inspection",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "TB-06",
+          "Tour TB-320",
+          "Boîte de vitesses",
+          "Engrenages",
+          "Piqûres, rupture de dents",
+          "Inspecter les engrenages (bruit, piqûres) et l’huile ; interdire le changement de vitesse en marche",
+          "Inspection",
+          "Toutes les 1 450 h",
+          "Oui",
+        ],
+        [
+          "TB-07",
+          "Tour TB-320",
+          "Boîte de vitesses",
+          "Fourchettes de sélection",
+          "Usure, rupture, mauvais verrouillage",
+          "Contrôler le jeu des fourchettes et la bille de détente ; garder 2 fourchettes de rechange",
+          "Inspection",
+          "Toutes les 1 450 h",
+          "Oui",
+        ],
+        [
+          "TB-08",
+          "Tour TB-320",
+          "Poupée",
+          "Manchon d’embrayage et fourchettes",
+          "Usure des crabots, désengagement",
+          "Contrôle fonctionnel du manchon et des fourchettes ; remplacement préventif ; interdire le changement de vitesse en marche",
+          "Remplacement",
+          "À chaque réparation courante",
+          "Oui",
+        ],
+        [
+          "TB-09",
+          "Tour TB-320",
+          "Lubrification",
+          "Pompe à piston + filtre à mailles",
+          "Débit nul : filtre colmaté, soupape déréglée",
+          "Nettoyer le filtre à mailles et vérifier le débit aux regards d’huile",
+          "Nettoyage",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "TB-10",
+          "Tour TB-320",
+          "Lubrification",
+          "Pompe à piston + filtre à mailles",
+          "Débit nul : filtre colmaté, soupape déréglée",
+          "Vidanger l’huile de la poupée ; ne pas modifier le réglage de la soupape",
+          "Lubrification",
+          "Tous les 4 mois (120 jours)",
+          "Oui",
+        ],
+        [
+          "TB-11",
+          "Tour TB-320",
+          "Lubrification",
+          "Pompe à piston + filtre à mailles",
+          "Débit nul : filtre colmaté, soupape déréglée",
+          "Première vidange après 30 jours de service",
+          "Lubrification",
+          "30 jours après mise en service",
+          "Oui",
+        ],
+        [
+          "TB-12",
+          "Tour TB-320",
+          "Lubrification",
+          "Joints à labyrinthe et niveau d’huile de la poupée",
+          "Fuite ou surremplissage",
+          "Contrôler le niveau d’huile de la poupée au regard ; réduire l’avance en cas de fuite ou de surremplissage",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "TB-13",
+          "Tour TB-320",
+          "Boîte d’avances",
+          "Engrenages, rouleaux à aiguilles, roulements",
+          "Usure, bruit, avances irrégulières",
+          "Huiler la boîte d’avances au graisseur et contrôler le niveau",
+          "Lubrification",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "TB-14",
+          "Tour TB-320",
+          "Boîte d’avances",
+          "Engrenages, rouleaux à aiguilles, roulements",
+          "Usure, bruit, avances irrégulières",
+          "Vidanger la boîte d’avances",
+          "Lubrification",
+          "Tous les 8 mois (243 jours)",
+          "Oui",
+        ],
+        [
+          "TB-15",
+          "Tour TB-320",
+          "Boîte d’avances",
+          "Engrenages, rouleaux à aiguilles, roulements",
+          "Usure, bruit, avances irrégulières",
+          "Rincer au kérosène les circuits de lubrification et la boîte d’avances",
+          "Nettoyage",
+          "Toutes les 700 h",
+          "Oui",
+        ],
+        [
+          "TB-16",
+          "Tour TB-320",
+          "Boîte d’avances",
+          "Multiplicateur (avances ×2)",
+          "Double des 2 avances maxi engagé par erreur",
+          "Appliquer la consigne : ne pas engager le multiplicateur aux avances ; vérifier la plaque « Ne pas engager »",
+          "Sécurité",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "TB-17",
+          "Tour TB-320",
+          "Vis-mère / avance",
+          "Vis-mère",
+          "Usure du filet, erreur de pas, faux-rond",
+          "Lubrifier les paliers de la vis-mère",
+          "Lubrification",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "TB-18",
+          "Tour TB-320",
+          "Vis-mère / avance",
+          "Vis-mère",
+          "Usure du filet, erreur de pas, faux-rond",
+          "Mesurer le pas de la vis-mère (≤ 0,06) et réaliser un essai de filetage ; rectifier à la révision moyenne",
+          "Contrôle / mesure",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "TB-19",
+          "Tour TB-320",
+          "Vis-mère / avance",
+          "Écrou en deux parties",
+          "Jeu radial > 0,5 mm, usure du filet",
+          "Mesurer le jeu radial de l’écrou en deux parties (0,3–0,5 mm, limite 0,5 mm) ; régler les vis ; remplacer si nécessaire",
+          "Contrôle / mesure",
+          "Semestriel (182 jours)",
+          "Non",
+        ],
+        [
+          "TB-20",
+          "Tour TB-320",
+          "Tablier",
+          "Vis sans fin de sécurité + roue + ressort",
+          "Ne déclenche pas / déclenche à tort",
+          "Régler le ressort et faire l’essai de surcharge de la vis sans fin de sécurité ; remplacer vis, roue et ressort si usés",
+          "Essai fonctionnel",
+          "Toutes les 1 450 h",
+          "Oui",
+        ],
+        [
+          "TB-21",
+          "Tour TB-320",
+          "Tablier",
+          "Crémaillère et pignon",
+          "Usure des dents, saut de pas",
+          "Vérifier l’usure de la crémaillère et du pignon, les lubrifier ; désengager le pignon pendant le filetage",
+          "Inspection",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "TB-22",
+          "Tour TB-320",
+          "Tablier",
+          "Verrouillage demi-écrou / avance",
+          "Verrouillage inopérant",
+          "Essai fonctionnel du verrouillage demi-écrou / avance ; contrôler la butée et la fourchette",
+          "Sécurité",
+          "Toutes les 1 450 h",
+          "Oui",
+        ],
+        [
+          "TB-23",
+          "Tour TB-320",
+          "Chariot / banc",
+          "Glissières du banc et guides du chariot",
+          "Jeu > 0,03 mm ou usure",
+          "Lubrifier chaque jour les glissières du banc et guides du chariot",
+          "Lubrification",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "TB-24",
+          "Tour TB-320",
+          "Chariot / banc",
+          "Glissières du banc et guides du chariot",
+          "Jeu > 0,03 mm ou usure",
+          "Contrôle géométrique , réglage des lardons et vis ; grattage en révision",
+          "Contrôle / mesure",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "TB-25",
+          "Tour TB-320",
+          "Chariot",
+          "Vis transversale , écrou, tambours",
+          "Jeu, usure → erreur de cote",
+          "Lubrifier la vis transversale, contrôler le jeu et les cotes ; régler la douille",
+          "Lubrification",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "TB-26",
+          "Tour TB-320",
+          "Chariot",
+          "Verrou du porte-outil",
+          "Verrou grippé, desserrage de l’outil",
+          "Lubrifier le verrou et le ressort du porte-outil ; contrôle visuel du serrage",
+          "Lubrification",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "TB-27",
+          "Tour TB-320",
+          "Poupée mobile",
+          "Fourreau , vis , écrou",
+          "Jeu, usure du cône Morse , désalignement",
+          "Lubrifier le fourreau de la poupée mobile",
+          "Lubrification",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "TB-28",
+          "Tour TB-320",
+          "Poupée mobile",
+          "Fourreau , vis , écrou",
+          "Jeu, usure du cône Morse , désalignement",
+          "Contrôler l’alignement de la poupée mobile sur mandrin",
+          "Contrôle / mesure",
+          "Annuel (365 jours)",
+          "Non",
+        ],
+        [
+          "TB-29",
+          "Tour TB-320",
+          "Poupée mobile",
+          "Excentrique de serrage",
+          "Serrage insuffisant",
+          "Tester le serrage de l’excentrique ; remplacer s’il est usé",
+          "Inspection",
+          "Toutes les 1 450 h",
+          "Non",
+        ],
+        [
+          "TB-30",
+          "Tour TB-320",
+          "Moteur / électrique",
+          "Moteur",
+          "Surchauffe, grillage de l’enroulement",
+          "Contrôler les connexions et les fusibles ; respecter la limite de puissance",
+          "Inspection",
+          "Mensuel (30 jours)",
+          "Oui",
+        ],
+        [
+          "TB-31",
+          "Tour TB-320",
+          "Moteur / électrique",
+          "Démarreur inverseur + relais RP",
+          "Armature collée, contacts usés",
+          "Contrôler les contacts du démarreur et du relais RP ; essai de non-redémarrage",
+          "Essai fonctionnel",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "TB-32",
+          "Tour TB-320",
+          "Moteur / électrique",
+          "Démarreur inverseur + relais RP",
+          "Armature collée, contacts usés",
+          "Avant mise en service : retirer la graisse de conservation de l’induit",
+          "Nettoyage",
+          "Avant mise en service",
+          "Oui",
+        ],
+        [
+          "TB-33",
+          "Tour TB-320",
+          "Refroidissement",
+          "Pompe , tuyau, vanne, bac",
+          "Débit faible, fuites",
+          "Nettoyer le bac de la pompe ; contrôler fuites, tuyau et vanne",
+          "Nettoyage",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "TB-34",
+          "Tour TB-320",
+          "Porte-pièce",
+          "Mandrin 3 / plateau d’entraînement",
+          "Desserrage du mandrin à l’inversion de rotation",
+          "Contrôler le serrage du mandrin avant chaque démarrage. Interdit : freiner par inversion de rotation. Équilibrage",
+          "Sécurité",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "TB-35",
+          "Tour TB-320",
+          "Filetage",
+          "Roues de rechange A, B, C, D",
+          "Mauvais montage / mauvais rapport",
+          "Vérifier le montage des roues de rechange avant usinage",
+          "Contrôle / mesure",
+          "À chaque changement de roues",
+          "Non",
+        ],
+        [
+          "TB-36",
+          "Tour TB-320",
+          "Banc / fondation",
+          "Banc, pieds et fondation béton",
+          "Dérive géométrique (niveau)",
+          "Vérifier le niveau de la machine et les boulons d’ancrage",
+          "Contrôle / mesure",
+          "Annuel (365 jours)",
+          "Non",
+        ],
+        [
+          "VR-01",
+          "Perceuse radiale VR 2",
+          "Colonne, socle, levage du bras",
+          "Vis de levage, écrou, roue à vis, vis sans fin, roulements de colonne",
+          "Usure, jeu, grippage du levage",
+          "Lubrifier vis et écrou de levage ; retirer les copeaux",
+          "Lubrification",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "VR-02",
+          "Perceuse radiale VR 2",
+          "Colonne, socle, levage du bras",
+          "Vis de levage, écrou, roue à vis, vis sans fin, roulements de colonne",
+          "Usure, jeu, grippage du levage",
+          "Contrôler jeu et usure de l’écrou de levage , de la vis de la roue à vis (1006) et de la vis sans fin",
+          "Contrôle / mesure",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "VR-03",
+          "Perceuse radiale VR 2",
+          "Colonne, socle, levage du bras",
+          "Vis de levage, écrou, roue à vis, vis sans fin, roulements de colonne",
+          "Usure, jeu, grippage du levage",
+          "Contrôler état et bruit des roulements de colonne et de levage",
+          "Inspection",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "VR-04",
+          "Perceuse radiale VR 2",
+          "Boîte de vitesses",
+          "Embrayage à friction (disques, tambour, corps, levier)",
+          "Patinage, usure des disques",
+          "Contrôler le patinage de l’embrayage et l’usure des disques de friction",
+          "Contrôle / mesure",
+          "Trimestriel (90 jours)",
+          "Non",
+        ],
+        [
+          "VR-05",
+          "Perceuse radiale VR 2",
+          "Boîte de vitesses",
+          "Embrayage à friction (disques, tambour, corps, levier)",
+          "Patinage, usure des disques",
+          "Inspecter disques, tambour , corps et levier ; remplacer les disques usés",
+          "Inspection",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "VR-06",
+          "Perceuse radiale VR 2",
+          "Boîte de vitesses",
+          "Pompe (corps, couvercle, roues dentées)",
+          "Perte de débit, usure",
+          "Contrôler le niveau et la lubrification de la boîte de vitesses",
+          "Inspection",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "VR-07",
+          "Perceuse radiale VR 2",
+          "Boîte de vitesses",
+          "Pompe (corps, couvercle, roues dentées)",
+          "Perte de débit, usure",
+          "Vidanger et nettoyer la boîte de vitesses (huile et filtre selon passeport)",
+          "Lubrification",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "VR-08",
+          "Perceuse radiale VR 2",
+          "Boîte de vitesses",
+          "Pompe (corps, couvercle, roues dentées)",
+          "Perte de débit, usure",
+          "Inspecter la pompe (corps, couvercle, roues dentées) : débit et jeu",
+          "Inspection",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "VR-09",
+          "Perceuse radiale VR 2",
+          "Boîte de vitesses",
+          "Engrenages et roulements de la boîte",
+          "Usure, bruit, échauffement",
+          "Écouter bruits et échauffement de la boîte de vitesses en marche",
+          "Inspection",
+          "Mensuel (30 jours)",
+          "Non",
+        ],
+        [
+          "VR-10",
+          "Perceuse radiale VR 2",
+          "Boîte de vitesses",
+          "Engrenages et roulements de la boîte",
+          "Usure, bruit, échauffement",
+          "Inspecter engrenageset roulements",
+          "Inspection",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "VR-11",
+          "Perceuse radiale VR 2",
+          "Boîte d’avances / avance mécanique et manuelle",
+          "Embrayages, ressort, butée, roue à vis, roulements",
+          "Avance irrégulière, usure des embrayages",
+          "Contrôle fonctionnel des embrayages d’avance , du ressort et de la butée",
+          "Essai fonctionnel",
+          "Trimestriel (90 jours)",
+          "Non",
+        ],
+        [
+          "VR-12",
+          "Perceuse radiale VR 2",
+          "Boîte d’avances / avance mécanique et manuelle",
+          "Embrayages, ressort, butée, roue à vis, roulements",
+          "Avance irrégulière, usure des embrayages",
+          "Inspecter boîte d’avances et avance manuelle : roue à vis , levier et roulements",
+          "Inspection",
+          "Annuel (365 jours)",
+          "Oui",
+        ],
+        [
+          "VR-13",
+          "Perceuse radiale VR 2",
+          "Commande de vitesse",
+          "Fourchette, élément coulissant, bande et garniture",
+          "Usure de garniture, jeu, mauvaise sélection",
+          "Contrôler usure, jeu et réglage : fourchette , élément coulissant , bande, garniture",
+          "Inspection",
+          "Trimestriel (90 jours)",
+          "Oui",
+        ],
+        [
+          "VR-14",
+          "Perceuse radiale VR 2",
+          "Broche et équilibrage",
+          "Roulements de broche",
+          "Jeu, échauffement, vibrations",
+          "Contrôler jeu, échauffement et bruit des roulements de broche et l’équilibrage",
+          "Contrôle / mesure",
+          "Semestriel (182 jours)",
+          "Oui",
+        ],
+        [
+          "VR-15",
+          "Perceuse radiale VR 2",
+          "Bras, serrage et fixation de la tête",
+          "Serrage du bras et de la tête, roulements",
+          "Desserrage, jeu",
+          "Vérifier le serrage du bras sur la colonne et de la tête avant chaque usinage",
+          "Sécurité",
+          "Quotidien (1 jour)",
+          "Non",
+        ],
+        [
+          "VR-16",
+          "Perceuse radiale VR 2",
+          "Ensemble machine",
+          "Graissage général, sécurité et équipement électrique",
+          "Encrassement, défaut de protection",
+          "Nettoyer la machine, retirer les copeaux, graisser les points de graissage",
+          "Lubrification",
+          "Hebdomadaire (7 jours)",
+          "Non",
+        ],
+        [
+          "VR-17",
+          "Perceuse radiale VR 2",
+          "Ensemble machine",
+          "Graissage général, sécurité et équipement électrique",
+          "Encrassement, défaut de protection",
+          "Contrôler arrêt d’urgence, protecteurs, état des câbles et mise à la terre (équipement électrique absent de la liste)",
+          "Sécurité",
+          "Mensuel (30 jours)",
+          "Oui",
+        ],
+      ]; // [id, machine, sous-ensemble, composant, défaillance, tâche, type, périodicité, arrêt]
+      const DEF = [
+        ["PER-01", "Perceuse TOS VR2", "Perçage", 1],
+        ["TB-320-01", "Tour TB-320", "Tournage", 1],
+        ["TB-320-02", "Tour TB-320", "Tournage", 1],
+        ["TB-320-03", "Tour TB-320", "Tournage", 1],
+        ["TB-320-04", "Tour TB-320", "Tournage", 0],
+        ["16K20-01", "Tour 16K20", "Tournage", 0],
+        ["16K20-02", "Tour 16K20", "Tournage", 0],
+        ["AFF-01", "Affûtage / meulage", "Meulage", 1],
+        ["AFF-02", "Affûtage / meulage", "Meulage", 0],
+        ["ST-1A616-01", "Tour Stanko 1A616", "Tournage", 0],
+        ["ST-1A616-02", "Tour Stanko 1A616", "Tournage", 0],
+        ["ST-1A616-03", "Tour Stanko 1A616", "Tournage", 0],
+        ["ST-1A616-04", "Tour Stanko 1A616", "Tournage", 0],
+      ];
+      const PMAP = {
+        "Tour 1A616": "Tour Stanko 1A616",
+        "Tour 16K20": "Tour 16K20",
+        "Tour TB-320": "Tour TB-320",
+        "Perceuse radiale VR 2": "Perceuse TOS VR2",
+      };
+      const SYM = [
+        "Machine à l’arrêt",
+        "Bruits ou vibrations",
+        "Problème de démarrage",
+        "Panne mécanique / électrique",
+        "Autre",
+      ];
+      const SYME = [
+        "Machine stopped",
+        "Noise or vibration",
+        "Starting problem",
+        "Mechanical / electrical failure",
+        "Other",
+      ];
+      const CHK = {
+        Tournage: [
+          "Graisser glissières et vis-mères",
+          "Contrôle visuel de l’armoire (câbles, fusibles) sans l’ouvrir",
+          "Écouter bruits et vibrations à vide",
+          "Nettoyer les copeaux, contrôler le micromètre d’avance",
+        ],
+        Perçage: [
+          "Graisser la colonne et la broche",
+          "Contrôle visuel de l’armoire sans l’ouvrir",
+          "Vérifier l’étau et le mandrin",
+          "Écouter bruits et vibrations à vide",
+        ],
+        Meulage: [
+          "Contrôler l’état de la meule et son protecteur",
+          "Vérifier la fixation sur le bâti",
+          "Contrôle visuel de l’armoire sans l’ouvrir",
+          "Écouter bruits et vibrations à vide",
+        ],
+      };
+      const CHKE = {
+        Tournage: [
+          "Grease slideways and lead screws",
+          "Visual check of the cabinet (cables, fuses) without opening it",
+          "Listen for noise and vibration at idle",
+          "Clean chips, check the feed micrometer",
+        ],
+        Perçage: [
+          "Grease the column and spindle",
+          "Visual check of the cabinet without opening it",
+          "Check the vice and chuck",
+          "Listen for noise and vibration at idle",
+        ],
+        Meulage: [
+          "Check the wheel condition and its guard",
+          "Check the fixing to the frame",
+          "Visual check of the cabinet without opening it",
+          "Listen for noise and vibration at idle",
+        ],
+      };
+      const EN = {
+        "Perceuse TOS VR2": "TOS VR2 drill",
+        "Tour TB-320": "TB-320 lathe",
+        "Tour 16K20": "16K20 lathe",
+        "Tour Stanko 1A616": "Stanko 1A616 lathe",
+        "Affûtage / meulage": "Grinding / sharpening",
+        "Tour 1A616": "1A616 lathe",
+        "Perceuse radiale VR 2": "VR 2 radial drill",
+        Tournage: "Turning",
+        Perçage: "Drilling",
+        Meulage: "Grinding",
+        "En service": "In service",
+        "Hors service": "Out of service",
+        "Contrôle / mesure": "Check / measurement",
+        Inspection: "Inspection",
+        Lubrification: "Lubrication",
+        Réglage: "Adjustment",
+        "Essai fonctionnel": "Functional test",
+        Nettoyage: "Cleaning",
+        Sécurité: "Safety",
+        Remplacement: "Replacement",
+        "Quotidien (1 jour)": "Daily (1 day)",
+        "Hebdomadaire (7 jours)": "Weekly (7 days)",
+        "Mensuel (30 jours)": "Monthly (30 days)",
+        "Trimestriel (90 jours)": "Quarterly (90 days)",
+        "Semestriel (182 jours)": "Every 6 months (182 days)",
+        "Annuel (365 jours)": "Yearly (365 days)",
+        "Tous les 4 mois (120 jours)": "Every 4 months (120 days)",
+        "Tous les 8 mois (243 jours)": "Every 8 months (243 days)",
+        "Toutes les 1 450 h": "Every 1,450 h",
+        "Toutes les 700 h": "Every 700 h",
+        "Après déplacement / travaux": "After move / works",
+        "Après intervention électrique": "After electrical work",
+        "Après réglage / remplacement": "After adjustment / replacement",
+        "À chaque réparation courante": "At every routine repair",
+        "30 jours après mise en service": "30 days after commissioning",
+        "Avant mise en service": "Before commissioning",
+        "À chaque changement de roues": "At every change-wheel swap",
+        Oui: "Yes",
+        Non: "No",
+      };
+      const T = {
+        title: ["GMAO du laboratoire de mécanique", "Mechanical lab CMMS"],
+        sub: [
+          "ENSTA – Projet intégrateur MIMI · suivi des machines, des pannes et du préventif",
+          "ENSTA – MIMI integrative project · tracking machines, breakdowns and preventive maintenance",
+        ],
+        tdash: ["Tableau de bord", "Dashboard"],
+        tmach: ["Machines", "Machines"],
+        tdecl: ["Déclarer une panne", "Report a breakdown"],
+        tprev: ["Préventif", "Preventive"],
+        tplan: ["Plan de maintenance", "Maintenance plan"],
+        k1: ["machines en service", "machines in service"],
+        k2: ["machines hors service", "machines out of service"],
+        k3: ["pannes ouvertes", "open breakdowns"],
+        k4: ["MTTR : durée moyenne de réparation", "MTTR: mean time to repair"],
+        k5: [
+          "MTBF : jours-machine entre deux pannes",
+          "MTBF: machine-days between failures",
+        ],
+        k6: [
+          "disponibilité calculée sur les pannes saisies",
+          "availability computed from logged breakdowns",
+        ],
+        dnote: [
+          "Les indicateurs MTTR, MTBF et disponibilité se calculent à partir des pannes déclarées dans l’onglet « Déclarer une panne ». L’état des machines est l’état déclaré par l’équipe.",
+          "MTTR, MTBF and availability are computed from the breakdowns reported in the “Report a breakdown” tab. Machine status is the status declared by the team.",
+        ],
+        pareto: [
+          "Pareto des pannes déclarées (par symptôme)",
+          "Pareto of reported breakdowns (by symptom)",
+        ],
+        byModel: [
+          "Machines hors service par modèle",
+          "Out-of-service machines by model",
+        ],
+        nodata: ["Aucune donnée pour le moment.", "No data yet."],
+        code: ["Code", "Code"],
+        model: ["Modèle", "Model"],
+        state: ["État", "Status"],
+        lastInsp: ["Dernière inspection", "Last inspection"],
+        dtext: [
+          "Un étudiant signale à l’enseignant, qui déclare ici la panne. L’ingénieur du labo l’enregistre, la diagnostique puis la clôture.",
+          "A student tells the teacher, who reports the breakdown here. The lab engineer logs it, diagnoses it, then closes it.",
+        ],
+        fm: ["Machine", "Machine"],
+        fd: ["Date de la panne", "Breakdown date"],
+        fs: ["Symptôme", "Symptom"],
+        ft: ["Description", "Description"],
+        ph: ["Ce qui a été observé", "What was observed"],
+        save: ["Enregistrer la panne", "Save breakdown"],
+        open: ["Pannes ouvertes", "Open breakdowns"],
+        none: ["Aucune panne ouverte.", "No open breakdowns."],
+        date: ["Date", "Date"],
+        close: ["Clôturer", "Close"],
+        warn: [
+          "Seul le personnel habilité intervient sur les armoires électriques : les étudiants ne les ouvrent pas.",
+          "Only authorised staff work on electrical cabinets: students must not open them.",
+        ],
+        next30: ["Prochaine (30 j)", "Next (30 d)"],
+        status: ["Statut", "Status"],
+        late: ["En retard", "Overdue"],
+        uptodate: ["À jour", "Up to date"],
+        never: ["Jamais faite", "Never done"],
+        done: ["Inspection faite", "Inspection done"],
+        chk: [
+          "Check-lists d’inspection (niveau 1)",
+          "Inspection checklists (level 1)",
+        ],
+        pm: ["Machine concernée", "Machine"],
+        hpj: [
+          "Heures de marche par jour (pour convertir les périodicités en heures)",
+          "Running hours per day (to convert hour-based intervals)",
+        ],
+        psum: [
+          "tâches en retard ou jamais faites",
+          "tasks overdue or never done",
+        ],
+        pdone: ["tâches à jour", "tasks up to date"],
+        pev: [
+          "tâches sur événement / sans date calculable",
+          "event-based tasks (no computed date)",
+        ],
+        pnote: [
+          "Colonne « Dernière réalisation » : à renseigner. Les échéances et statuts se calculent à partir de la périodicité (périodicités en heures : converties avec les heures de marche par jour). Les tâches sur événement n’ont pas d’échéance calculée.",
+          "“Last done” column: fill it in. Due dates and statuses are computed from the periodicity (hour-based intervals are converted using running hours per day). Event-based tasks have no computed due date.",
+        ],
+        ptxt: [
+          "Les descriptions des tâches sont affichées dans leur langue d’origine (français).",
+          "Task descriptions are shown in their original language (French).",
+        ],
+        hID: ["ID", "ID"],
+        hSub: ["Sous-ensemble / composant", "Subassembly / component"],
+        hTask: ["Tâche préventive", "Preventive task"],
+        hType: ["Type", "Type"],
+        hPer: ["Périodicité", "Frequency"],
+        hStop: ["Arrêt machine", "Machine stop"],
+        hLast: ["Dernière réalisation", "Last done"],
+        hDue: ["Échéance", "Due"],
+        ev: ["Sur événement", "Event-based"],
+        todayBtn: ["Fait aujourd’hui", "Done today"],
+        dbm: [
+          "Données partagées : tous les visiteurs voient les mêmes pannes.",
+          "Shared data: all visitors see the same breakdowns.",
+        ],
+        loc: [
+          "Mode local : les données restent dans ce navigateur.",
+          "Local mode: data stays in this browser.",
+        ],
+      };
+      let lang = "fr",
+        tab = "dash",
+        pmSel = "";
+      try {
+        lang = localStorage.getItem("gmao_lang") || "fr";
+      } catch (x) {}
+      const t = (k) => T[k][lang === "en" ? 1 : 0],
+        tr = (s) => (lang === "en" ? EN[s] || s : s);
+      const M = {},
+        P = {},
+        L = {};
+      let db = null,
+        mode = "local";
+      DEF.forEach(
+        ([c, n, ty, s]) =>
+          (M[c] = {
+            code: c,
+            nom: n,
+            type: ty,
+            etat: s ? "En service" : "Hors service",
+            insp: "",
+          }),
+      );
+      const e = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const today = () => new Date().toISOString().slice(0, 10);
+      const days = (a, b) => Math.max(0, (new Date(b) - new Date(a)) / 864e5);
+      const fr = (d) =>
+        d ? (lang === "en" ? d : d.split("-").reverse().join("/")) : "—";
+      const addd = (d, n) =>
+        new Date(new Date(d).getTime() + n * 864e5).toISOString().slice(0, 10);
+      try {
+        const s = JSON.parse(localStorage.getItem("gmao") || "null");
+        if (s) {
+          Object.assign(M, s.M || {});
+          Object.assign(P, s.P || {});
+          Object.assign(L, s.L || {});
+        }
+      } catch (x) {}
+      function save(coll, id, obj) {
+        ({ machines: M, pannes: P, plan: L })[coll][id] = obj;
+        if (db) {
+          db.doc(coll + "/" + id)
+            .set(obj)
+            .catch(() => {});
+        } else {
+          try {
+            localStorage.setItem("gmao", JSON.stringify({ M, P, L }));
+          } catch (x) {}
+        }
+        render();
+      }
+      function dash() {
+        const ms = Object.values(M),
+          n = ms.length,
+          ok = ms.filter((m) => m.etat === "En service").length;
+        const ps = Object.values(P),
+          open = ps.filter((p) => !p.clos),
+          closed = ps.filter((p) => p.clos);
+        const mttr = closed.length
+          ? closed.reduce((s, p) => s + days(p.date, p.clos), 0) / closed.length
+          : null;
+        let per = 0,
+          down = 0,
+          mtbf = null,
+          disp = null;
+        if (ps.length) {
+          per = Math.max(1, days(ps.map((p) => p.date).sort()[0], today()));
+          down = ps.reduce((s, p) => s + days(p.date, p.clos || today()), 0);
+          mtbf = (per * n - down) / ps.length;
+          disp = 1 - down / (per * n);
+        }
+        const dec = (v) => v.toFixed(1).replace(".", lang === "en" ? "." : ","),
+          f = (v, u) => (v == null ? "—" : dec(v) + u);
+        const sym = {};
+        ps.forEach((p) => {
+          const k = lang === "en" ? SYME[SYM.indexOf(p.sym)] || p.sym : p.sym;
+          sym[k] = (sym[k] || 0) + 1;
+        });
+        const typ = {};
+        ms.filter((m) => m.etat !== "En service").forEach((m) => {
+          const k = tr(m.nom);
+          typ[k] = (typ[k] || 0) + 1;
+        });
+        const bars = (o) => {
+          const a = Object.entries(o).sort((x, y) => y[1] - x[1]),
+            mx = a.length ? a[0][1] : 1;
+          return a.length
+            ? a
+                .map(
+                  ([k, v]) =>
+                    `<div class="bar"><span class="l">${e(k)}</span><i style="width:${(v / mx) * 55 + 3}%"></i><b>${v}</b></div>`,
+                )
+                .join("")
+            : `<p class="sub">${t("nodata")}</p>`;
+        };
+        return `<div class="kpis"><div class="k"><b>${ok} / ${n}</b><span>${t("k1")} (${dec((ok / n) * 100)} %)</span></div>
+  <div class="k"><b>${n - ok}</b><span>${t("k2")}</span></div>
+  <div class="k"><b>${open.length}</b><span>${t("k3")}</span></div>
+  <div class="k"><b>${f(mttr, lang === "en" ? " d" : " j")}</b><span>${t("k4")}</span></div>
+  <div class="k"><b>${f(mtbf, lang === "en" ? " d" : " j")}</b><span>${t("k5")}</span></div>
+  <div class="k"><b>${disp == null ? "—" : dec(disp * 100) + " %"}</b><span>${t("k6")}</span></div></div>
+  <p class="sub">${t("dnote")}</p><h2>${t("pareto")}</h2>${bars(sym)}<h2>${t("byModel")}</h2>${bars(typ)}`;
+      }
+      function mach() {
+        return (
+          `<div class="wrap"><table><tr><th>${t("code")}</th><th>${t("model")}</th><th>${t("state")}</th><th>${t("lastInsp")}</th></tr>` +
+          Object.values(M)
+            .map(
+              (m) =>
+                `<tr><td>${e(m.code)}</td><td>${e(tr(m.nom))}</td><td><select data-m="${e(m.code)}" style="max-width:170px"><option value="En service"${m.etat === "En service" ? " selected" : ""}>${tr("En service")}</option><option value="Hors service"${m.etat !== "En service" ? " selected" : ""}>${tr("Hors service")}</option></select></td><td>${fr(m.insp)}</td></tr>`,
+            )
+            .join("") +
+          `</table></div>`
+        );
+      }
+      function decl() {
+        const open = Object.entries(P).filter(([, p]) => !p.clos),
+          sl = (s) => (lang === "en" ? SYME[SYM.indexOf(s)] || s : s);
+        return (
+          `<p class="sub">${t("dtext")}</p>
+  <label>${t("fm")}</label><select id="fm">${Object.values(M)
+    .map(
+      (m) =>
+        `<option value="${e(m.code)}">${e(m.code)} – ${e(tr(m.nom))}</option>`,
+    )
+    .join("")}</select>
+  <label>${t("fd")}</label><input type="date" id="fd" value="${today()}">
+  <label>${t("fs")}</label><select id="fs">${SYM.map((s, i) => `<option value="${e(s)}">${e(lang === "en" ? SYME[i] : s)}</option>`).join("")}</select>
+  <label>${t("ft")}</label><textarea id="ft" rows="3" maxlength="300" placeholder="${t("ph")}"></textarea>
+  <p><button class="btn p" id="fgo">${t("save")}</button></p>
+  <h2>${t("open")} (${open.length})</h2>` +
+          (open.length
+            ? `<div class="wrap"><table><tr><th>${t("date")}</th><th>${t("fm")}</th><th>${t("fs")}</th><th>${t("ft")}</th><th></th></tr>` +
+              open
+                .map(
+                  ([id, p]) =>
+                    `<tr><td>${fr(p.date)}</td><td>${e(p.machine)}</td><td>${e(sl(p.sym))}</td><td>${e(p.desc)}</td><td><button class="btn" data-c="${e(id)}">${t("close")}</button></td></tr>`,
+                )
+                .join("") +
+              `</table></div>`
+            : `<p class="sub">${t("none")}</p>`)
+        );
+      }
+      function prev() {
+        const rows = Object.values(M)
+          .map((m) => {
+            const nx = m.insp ? addd(m.insp, 30) : "",
+              late = !m.insp || nx < today();
+            return `<tr><td>${e(m.code)}</td><td>${fr(m.insp)}</td><td>${fr(nx)}</td><td><span class="tag ${late ? "ko" : "ok"}">${m.insp ? (late ? t("late") : t("uptodate")) : t("never")}</span></td><td><button class="btn" data-i="${e(m.code)}">${t("done")}</button></td></tr>`;
+          })
+          .join("");
+        const C = lang === "en" ? CHKE : CHK;
+        return (
+          `<div class="note">${t("warn")}</div>
+  <div class="wrap"><table><tr><th>${t("fm")}</th><th>${t("lastInsp")}</th><th>${t("next30")}</th><th>${t("status")}</th><th></th></tr>${rows}</table></div>
+  <h2>${t("chk")}</h2>` +
+          Object.entries(C)
+            .map(
+              ([k, a]) =>
+                `<p><b>${e(tr(k))}</b></p><ul>${a.map((x) => `<li>${e(x)}</li>`).join("")}</ul>`,
+            )
+            .join("")
+        );
+      }
+      function plan() {
+        const ms = Object.values(M).filter((m) =>
+          Object.values(PMAP).includes(m.nom),
+        );
+        if (!ms.find((m) => m.code === pmSel)) pmSel = ms[0].code;
+        const m = M[pmSel],
+          hpj = Math.max(0.1, +(L._hpj && L._hpj.v) || 3),
+          td = today();
+        const rows = PLAN.filter((r) => PMAP[r[1]] === m.nom).map((r) => {
+          const k = m.code + "__" + r[0],
+            last = (L[k] && L[k].d) || "",
+            p = r[7];
+          let n = null,
+            x;
+          if ((x = p.match(/\((\d+) jours?\)/))) n = +x[1];
+          else if ((x = p.match(/([\d\s\u00a0\u202f]+) h$/)))
+            n = Math.ceil(+x[1].replace(/\D/g, "") / hpj);
+          const nx = n != null && last ? addd(last, n) : "";
+          const s = n == null ? "ev" : !last || nx < td ? "ko" : "ok";
+          return {
+            s,
+            h: `<tr><td>${e(r[0])}</td><td>${e(r[2])}<small>${e(r[3])}</small></td><td>${e(r[5])}</td><td>${e(tr(r[6]))}</td><td>${e(tr(p))}</td><td>${tr(r[8])}</td>
+    <td><input type="date" data-l="${e(k)}" value="${last}"><br><button class="btn" data-k="${e(k)}" style="margin-top:4px;padding:3px 8px;font-size:12px">${t("todayBtn")}</button></td>
+    <td>${fr(nx)}</td><td><span class="tag ${s === "ev" ? "" : s}">${s === "ev" ? t("ev") : s === "ok" ? t("uptodate") : last ? t("late") : t("never")}</span></td></tr>`,
+          };
+        });
+        const c = (z) => rows.filter((r) => r.s === z).length;
+        return `<div class="row"><div><label>${t("pm")}</label><select id="pm">${ms.map((x) => `<option value="${e(x.code)}"${x.code === pmSel ? " selected" : ""}>${e(x.code)} – ${e(tr(x.nom))}</option>`).join("")}</select></div>
+  <div><label>${t("hpj")}</label><input type="number" id="hpj" min="0.1" step="0.5" value="${hpj}"></div></div>
+  <div class="kpis" style="margin-top:12px"><div class="k"><b>${c("ko")}</b><span>${t("psum")}</span></div><div class="k"><b>${c("ok")}</b><span>${t("pdone")}</span></div><div class="k"><b>${c("ev")}</b><span>${t("pev")}</span></div></div>
+  <p class="sub" style="margin-top:10px">${t("pnote")} ${lang === "en" ? t("ptxt") : ""}</p>
+  <div class="wrap"><table class="pl"><tr><th>${t("hID")}</th><th>${t("hSub")}</th><th>${t("hTask")}</th><th>${t("hType")}</th><th>${t("hPer")}</th><th>${t("hStop")}</th><th>${t("hLast")}</th><th>${t("hDue")}</th><th>${t("status")}</th></tr>${rows.map((r) => r.h).join("")}</table></div>`;
+      }
+      const TABS = ["dash", "mach", "decl", "prev", "plan"],
+        FN = { dash, mach, decl, prev, plan };
+      function render() {
+        const act = document.activeElement && document.activeElement.id;
+        const ids = ["fm", "fd", "fs", "ft"],
+          keep = ids.map((i) => {
+            const x = document.getElementById(i);
+            return x ? x.value : null;
+          });
+        document.documentElement.lang = lang;
+        document.title = t("title");
+        document.getElementById("h1").textContent = t("title");
+        document.getElementById("sub").textContent = t("sub");
+        document
+          .querySelectorAll("[data-lg]")
+          .forEach((b) => b.classList.toggle("on", b.dataset.lg === lang));
+        document.getElementById("nav").innerHTML = TABS.map(
+          (x) =>
+            `<button data-t="${x}"${x === tab ? ' class="on"' : ""}>${t("t" + x)}</button>`,
+        ).join("");
+        TABS.forEach((x) => {
+          const s = document.getElementById(x);
+          s.innerHTML = FN[x]();
+          s.classList.toggle("hid", x !== tab);
+        });
+        ids.forEach((i, k) => {
+          const x = document.getElementById(i);
+          if (x && keep[k] != null) x.value = keep[k];
+        });
+        if (act) {
+          const x = document.getElementById(act);
+          if (x) x.focus();
+        }
+        document.getElementById("mode").textContent =
+          mode === "db" ? t("dbm") : t("loc");
+      }
+      document.addEventListener("change", (ev) => {
+        const x = ev.target,
+          d = x.dataset;
+        if (d.m) save("machines", d.m, { ...M[d.m], etat: x.value });
+        else if (d.l) save("plan", d.l, { d: x.value });
+        else if (x.id === "pm") {
+          pmSel = x.value;
+          render();
+        } else if (x.id === "hpj") save("plan", "_hpj", { v: +x.value || 3 });
+      });
+      document.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button"),
+          d = b ? b.dataset : {};
+        if (d.lg) {
+          lang = d.lg;
+          try {
+            localStorage.setItem("gmao_lang", lang);
+          } catch (x) {}
+          render();
+        }
+        if (d.t) {
+          tab = d.t;
+          render();
+        }
+        if (b && b.id === "fgo") {
+          const v = (i) => document.getElementById(i).value,
+            m = v("fm");
+          save("pannes", "p" + Date.now(), {
+            machine: m,
+            date: v("fd") || today(),
+            sym: v("fs"),
+            desc: v("ft").trim().slice(0, 300),
+            clos: "",
+          });
+          save("machines", m, { ...M[m], etat: "Hors service" });
+        }
+        if (d.c) {
+          const p = P[d.c];
+          save("pannes", d.c, { ...p, clos: today() });
+          save("machines", p.machine, { ...M[p.machine], etat: "En service" });
+        }
+        if (d.i) save("machines", d.i, { ...M[d.i], insp: today() });
+        if (d.k) save("plan", d.k, { d: today() });
+      });
+      render();
+      (async () => {
+        try {
+          const u = await window.claude?.use("db");
+          if (!u) return;
+          db = u;
+          const sub = (coll, fn) =>
+            db.collection(coll).onSnapshot(
+              (s) => {
+                if (s.metadata.fromCache && s.empty) return;
+                mode = "db";
+                fn(s);
+                render();
+              },
+              () => {},
+            );
+          sub("machines", (s) =>
+            s.docs.forEach((d) => (M[d.id] = { ...M[d.id], ...d.data() })),
+          );
+          sub("pannes", (s) => {
+            Object.keys(P).forEach((k) => delete P[k]);
+            s.docs.forEach((d) => (P[d.id] = d.data()));
+          });
+          sub("plan", (s) => {
+            Object.keys(L).forEach((k) => delete L[k]);
+            s.docs.forEach((d) => (L[d.id] = d.data()));
+          });
+        } catch (x) {}
+      })();
+    </script>
+  </body>
+</html>
